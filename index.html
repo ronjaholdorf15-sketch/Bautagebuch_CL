@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glasfaser Bautagebuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #0e1117;
+  --surface: #161b27;
+  --surface2: #1e2535;
+  --border: #2a3347;
+  --accent: #00d97e;
+  --accent2: #0099cc;
+  --danger: #ff4d4d;
+  --warn: #f5a623;
+  --text: #e8edf5;
+  --text2: #8892a4;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --radius: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* LOGIN */
+#login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+.login-box {
+  width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 40px 36px;
+}
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.login-logo .icon {
+  width: 52px; height: 52px;
+  background: var(--accent);
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #000;
+  margin-bottom: 14px;
+}
+.login-logo h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.login-logo p { font-size: 12px; color: var(--text2); margin-top: 4px; font-family: var(--mono); }
+.lbl { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+.inp {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+  margin-bottom: 14px;
+}
+.inp:focus { border-color: var(--accent); }
+.inp::placeholder { color: var(--text2); }
+.btn {
+  width: 100%;
+  padding: 11px;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.small {
+  width: auto;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+/* APP SHELL */
+#app { display: none; flex-direction: column; min-height: 100vh; }
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+}
+.header-logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.header-logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+nav { display: flex; gap: 4px; margin-left: 16px; }
+.nav-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  background: none;
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.nav-btn:hover { color: var(--text); background: var(--surface2); }
+.nav-btn.active { background: var(--surface2); color: var(--accent); border: 1px solid var(--border); }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.user-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px 4px 4px;
+  font-size: 12px;
+}
+.user-avatar {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #000;
+  font-weight: 600;
+  font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nc-status { font-size: 11px; color: var(--text2); font-family: var(--mono); display: flex; align-items: center; gap: 5px; }
+.nc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text2); }
+.nc-dot.ok { background: var(--accent); }
+.nc-dot.err { background: var(--danger); }
+main { flex: 1; padding: 24px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+/* SECTIONS */
+.section { display: none; }
+.section.active { display: block; }
+
+/* FORM */
+.page-title { font-size: 22px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.5px; }
+.page-sub { font-size: 13px; color: var(--text2); margin-bottom: 28px; font-family: var(--mono); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
+}
+.card-head {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin-bottom: 18px;
+  font-family: var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.full { grid-column: 1/-1; }
+.field-lbl { font-size: 11px; color: var(--text2); font-weight: 500; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+select.inp { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238892a4' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer; }
+textarea.inp { resize: vertical; min-height: 90px; font-family: var(--sans); line-height: 1.5; }
+
+/* MATERIAL TABLE */
+.mat-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mat-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  border-bottom: 1px solid var(--border);
+}
+.mat-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+.mat-table tr:last-child td { border-bottom: none; }
+.mat-table input[type=number] {
+  width: 80px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+}
+.mat-table input[type=number]:focus { border-color: var(--accent); }
+.unit-badge {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-left: 4px;
+}
+
+/* PHOTO UPLOAD */
+.drop-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--bg);
+}
+.drop-zone:hover, .drop-zone.drag { border-color: var(--accent); background: rgba(0,217,126,0.04); }
+.drop-zone i { font-size: 28px; color: var(--text2); margin-bottom: 10px; display: block; }
+.drop-zone p { font-size: 13px; color: var(--text2); }
+.drop-zone strong { color: var(--accent); }
+.thumb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+.thumb {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .del-btn {
+  position: absolute; top: 4px; right: 4px;
+  background: rgba(0,0,0,0.7); color: #fff;
+  border: none; border-radius: 50%;
+  width: 20px; height: 20px;
+  cursor: pointer; font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.15s;
+}
+.thumb:hover .del-btn { opacity: 1; }
+
+/* ACTIONS */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+.upload-progress {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+.progress-bar {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 4px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+.progress-lbl { font-size: 11px; color: var(--text2); font-family: var(--mono); }
+
+/* MATERIAL AUSWERTUNG */
+.filter-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+.filter-chip {
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--mono);
+}
+.filter-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(0,217,126,0.08); }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.stat-val { font-size: 26px; font-weight: 600; font-family: var(--mono); margin-bottom: 2px; }
+.stat-lbl { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+.fehl-badge {
+  background: rgba(255,77,77,0.12);
+  color: var(--danger);
+  border: 1px solid rgba(255,77,77,0.3);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+/* SETTINGS */
+.settings-row { margin-bottom: 20px; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 20px;
+  font-size: 13px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 9999;
+  min-width: 260px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+#toast.ok { border-color: var(--accent); }
+#toast.err { border-color: var(--danger); }
+#toast i { font-size: 16px; }
+#toast.ok i { color: var(--accent); }
+#toast.err i { color: var(--danger); }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  width: 480px;
+  max-width: 95vw;
+}
+.modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media (max-width: 600px) {
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .thumb-grid { grid-template-columns: repeat(3, 1fr); }
+  .stats-row { grid-template-columns: 1fr; }
+  main { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon"><i class="fas fa-bolt"></i></div>
+      <h1>Glasfaser Bautagebuch</h1>
+      <p>Dokumentationssystem</p>
+    </div>
+    <div class="lbl">Benutzername</div>
+    <input class="inp" type="text" id="login-user" placeholder="benutzername" autocomplete="username">
+    <div class="lbl">Passwort</div>
+    <input class="inp" type="password" id="login-pw" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn" onclick="doLogin()">Anmelden</button>
+    <p id="login-err" style="color:var(--danger);font-size:12px;margin-top:10px;text-align:center;display:none"></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="header-logo">
+      <div class="dot"></div>
+      Bautagebuch
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="showSection('eintrag',this)">
+        <i class="fas fa-plus-circle"></i> Neuer Eintrag
+      </button>
+      <button class="nav-btn" onclick="showSection('auswertung',this)" id="nav-auswertung" style="display:none">
+        <i class="fas fa-chart-bar"></i> Material&shy;auswertung
+      </button>
+      <button class="nav-btn" onclick="showSection('einstellungen',this)" id="nav-settings" style="display:none">
+        <i class="fas fa-cog"></i> Einstellungen
+      </button>
+    </nav>
+    <div class="header-right">
+      <div class="nc-status">
+        <div class="nc-dot" id="nc-dot"></div>
+        <span id="nc-label">Nextcloud</span>
+      </div>
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">M</div>
+        <span id="user-name">Benutzer</span>
+      </div>
+      <button class="btn secondary small" onclick="doLogout()">Abmelden</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- NEUER EINTRAG -->
+    <div class="section active" id="sec-eintrag">
+      <div class="page-title">Neuer Eintrag</div>
+      <div class="page-sub">Tagesbericht dokumentieren und in Nextcloud hochladen</div>
+
+      <div class="card">
+        <div class="card-head"><i class="fas fa-folder"></i> Projekt</div>
+        <div>
+          <div class="field-lbl">Nextcloud-Projekt-Ordner</div>
+          <select class="inp" id="f-projekt">
+            <option value="">— Ordner werden geladen —</option>
+          </select>
+          <p style="font-size:11px;color:var(--text2);margin-top:6px;font-family:var(--mono)">
+            <i class="fas fa-info-circle"></i> Ordner aus Nextcloud werden beim Laden abgerufen
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><i class="fas fa-map-marker-alt"></i> Einsatz</div>
+        <div class="grid2">
+          <div>
+            <div class="field-lbl">Datum</div>
+            <input class="inp" type="date" id="f-datum">
+          </div>
+          <div>
+            <div class="field-lbl">Ort / Adresse</div>
+            <input class="inp" type="text" id="f-ort" placeholder="z.B. Musterstraße 5, Musterstadt">
+          </div>
+          <div class="full">
+            <div class="field-lbl">Tätigkeit</div>
+            <select class="inp" id="f-taetigkeit">
+              <option value="">— Tätigkeit wählen —</option>
+              <option value="Trassierung / Erdarbeiten">Trassierung / Erdarbeiten</option>
+              <option value="Rohrverlegung">Rohrverlegung</option>
+              <option value="Muffen- / Spleißarbeiten">Muffen- / Spleißarbeiten</option>
+              <option value="Hausanschlüsse">Hausanschlüsse</option>
+              <option value="Kabeleinzug">Kabeleinzug</option>
+              <option value="Messtechnik / OTDR">Messtechnik / OTDR</option>
+              <option value="Dokumentation / Aufmaß">Dokumentation / Aufmaß</option>
+              <option value="Materiallieferung">Materiallieferung</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
+          </div>
+          <div class="full">
+            <div class="field-lbl">Anmerkung</div>
+            <textarea class="inp" id="f-anmerkung" placeholder="Besonderheiten, Störungen, Hinweise..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><i class="fas fa-cubes"></i> Materialverbrauch</div>
+        <div id="mat-info" style="font-size:12px;color:var(--text2);margin-bottom:14px;font-family:var(--mono)">
+          <i class="fas fa-info-circle"></i> Materialliste wird aus Nextcloud (Excel) geladen, sobald ein Projekt gewählt wird.
+        </div>
+        <div id="mat-loading" style="display:none;color:var(--text2);font-size:13px;font-family:var(--mono)">
+          <i class="fas fa-spinner fa-spin"></i> Lade Materialliste...
+        </div>
+        <table class="mat-table" id="mat-table" style="display:none">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Artikelnummer</th>
+              <th>Einheit</th>
+              <th style="text-align:center">Anzahl</th>
+            </tr>
+          </thead>
+          <tbody id="mat-tbody"></tbody>
+        </table>
+        <div id="mat-empty" style="display:none;font-size:12px;color:var(--text2);padding:12px 0;font-family:var(--mono)">
+          Keine Materialdatei (material.xlsx) im Projektordner gefunden. 
+          <a href="#" onclick="showSection('einstellungen',null)" style="color:var(--accent)">→ Einstellungen</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><i class="fas fa-camera"></i> Fotos</div>
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p>Fotos hierher ziehen oder <strong>klicken zum Auswählen</strong></p>
+          <p style="font-size:11px;margin-top:4px;font-family:var(--mono)">JPG, PNG, HEIC · max. 10 Dateien</p>
+        </div>
+        <input type="file" id="file-input" multiple accept="image/*" style="display:none" onchange="addFiles(this.files)">
+        <div class="thumb-grid" id="thumb-grid"></div>
+      </div>
+
+      <div class="upload-progress" id="upload-progress">
+        <div class="progress-lbl" id="progress-lbl">Lade hoch...</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="upload-btn" onclick="uploadToNextcloud()">
+          <i class="fas fa-cloud-upload-alt"></i> In Nextcloud hochladen
+        </button>
+        <button class="btn secondary" onclick="clearForm()">
+          <i class="fas fa-redo"></i> Formular leeren
+        </button>
+      </div>
+    </div>
+
+    <!-- MATERIALAUSWERTUNG -->
+    <div class="section" id="sec-auswertung">
+      <div class="page-title">Materialauswertung</div>
+      <div class="page-sub">Fehlmengen-Analyse über alle Projekte</div>
+
+      <div class="filter-row">
+        <select class="inp" id="filter-projekt" onchange="loadAuswertung()" style="width:220px;margin-bottom:0">
+          <option value="">Alle Projekte</option>
+        </select>
+        <input class="inp" type="date" id="filter-von" onchange="loadAuswertung()" style="width:160px;margin-bottom:0" placeholder="Von">
+        <input class="inp" type="date" id="filter-bis" onchange="loadAuswertung()" style="width:160px;margin-bottom:0" placeholder="Bis">
+        <button class="btn secondary small" onclick="loadAuswertung()"><i class="fas fa-sync"></i> Aktualisieren</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-eintraege" style="color:var(--accent2)">–</div>
+          <div class="stat-lbl">Einträge</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-positionen">–</div>
+          <div class="stat-lbl">Materialpositionen</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-fehl" style="color:var(--danger)">–</div>
+          <div class="stat-lbl">Fehlmengen</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><i class="fas fa-list"></i> Materialverbrauch gesamt</div>
+        <div id="auswertung-loading" style="font-size:13px;color:var(--text2);font-family:var(--mono)">
+          <i class="fas fa-spinner fa-spin"></i> Daten werden geladen...
+        </div>
+        <table class="mat-table" id="auswertung-table" style="display:none">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Artikelnummer</th>
+              <th style="text-align:center">Gesamtmenge</th>
+              <th>Einheit</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="auswertung-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="exportFehlmengen()">
+          <i class="fas fa-file-excel"></i> Fehlmengen-Liste exportieren
+        </button>
+        <button class="btn secondary" onclick="copyFehlmengen()">
+          <i class="fas fa-copy"></i> In Zwischenablage kopieren
+        </button>
+      </div>
+    </div>
+
+    <!-- EINSTELLUNGEN -->
+    <div class="section" id="sec-einstellungen">
+      <div class="page-title">Einstellungen</div>
+      <div class="page-sub">Nextcloud-Verbindung & Benutzerverwaltung</div>
+
+      <div class="card">
+        <div class="card-head"><i class="fas fa-cloud"></i> Nextcloud-Verbindung</div>
+        <div class="settings-row">
+          <div class="field-lbl">Nextcloud-URL (IONOS)</div>
+          <input class="inp" id="nc-url" placeholder="https://ihre-cloud.ionos.de" type="url">
+        </div>
+        <div class="settings-row">
+          <div class="field-lbl">Nextcloud-Benutzername</div>
+          <input class="inp" id="nc-username" placeholder="benutzername">
+        </div>
+        <div class="settings-row">
+          <div class="field-lbl">App-Passwort (nicht dein Login-Passwort!)</div>
+          <input class="inp" id="nc-apppassword" type="password" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx">
+          <p style="font-size:11px;color:var(--text2);margin-top:5px;font-family:var(--mono)">
+            <i class="fas fa-info-circle"></i> App-Passwort in Nextcloud unter Einstellungen → Sicherheit → App-Passwörter erzeugen
+          </p>
+        </div>
+        <div class="settings-row">
+          <div class="field-lbl">Basis-Ordner in Nextcloud</div>
+          <input class="inp" id="nc-basepath" placeholder="/Bautagebuch/" value="/Bautagebuch/">
+        </div>
+        <div class="settings-row">
+          <div class="field-lbl">Proxy-URL (Cloudflare Worker)</div>
+          <input class="inp" id="proxy-url" placeholder="https://dein-proxy.deinname.workers.dev">
+          <p style="font-size:11px;color:var(--text2);margin-top:5px;font-family:var(--mono)">
+            <i class="fas fa-info-circle"></i> Wird benötigt um CORS-Probleme zu umgehen. Anleitung → README.md
+          </p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn" style="width:auto;padding:9px 20px" onclick="saveNCSettings()">
+            <i class="fas fa-save"></i> Speichern
+          </button>
+          <button class="btn secondary" style="width:auto;padding:9px 20px" onclick="testNC()">
+            <i class="fas fa-plug"></i> Verbindung testen
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="admin-user-card" style="display:none">
+        <div class="card-head"><i class="fas fa-users"></i> Benutzerverwaltung</div>
+        <table class="mat-table" id="user-table">
+          <thead><tr><th>Benutzername</th><th>Rolle</th><th>Passwort</th><th></th></tr></thead>
+          <tbody id="user-tbody"></tbody>
+        </table>
+        <button class="btn secondary small" style="margin-top:12px" onclick="openAddUser()">
+          <i class="fas fa-plus"></i> Benutzer hinzufügen
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL: ADD USER -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <h2>Benutzer hinzufügen</h2>
+    <div class="field-lbl">Benutzername</div>
+    <input class="inp" id="new-user" placeholder="benutzername">
+    <div class="field-lbl">Passwort</div>
+    <input class="inp" type="password" id="new-pw" placeholder="••••••••">
+    <div class="field-lbl">Rolle</div>
+    <select class="inp" id="new-role">
+      <option value="techniker">Techniker</option>
+      <option value="material">Material-Manager</option>
+      <option value="admin">Administrator</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn secondary" style="width:auto" onclick="closeModal()">Abbrechen</button>
+      <button class="btn" style="width:auto" onclick="addUser()">Hinzufügen</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
